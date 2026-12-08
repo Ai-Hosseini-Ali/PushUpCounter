@@ -1,5 +1,5 @@
 
-name: Build APK
+name: Build PushUpCounter APK
 
 on:
   workflow_dispatch:
@@ -15,20 +15,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup JDK
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - name: Extract project ZIP
+        run: |
+          unzip -o PushUpCounter-Android-Project.zip
+          cd PushUpCounter
+          echo "PROJECT_DIR=$PWD" >> $GITHUB_ENV
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug
+      - name: Build APK
+        run: |
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PushUpCounter-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: PushUpCounter/app/build/outputs/apk/debug/*.apk
